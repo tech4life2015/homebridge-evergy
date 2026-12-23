@@ -17,7 +17,7 @@ Your Evergy electric usage in Apple Home.
 Homebridge Evergy signs in to your Evergy account, downloads your usage from Opower (the service behind Evergy's usage pages), and publishes it to Apple Home.
 
 > [!NOTE]
-> **Built with AI.** The code is developed by [Claude Code](https://claude.com/claude-code), and tested, used and reviewed by humans.
+> **Built with AI.** The code is developed by [Claude Code](https://claude.com/claude-code), and tested and used by humans.
 
 > [!IMPORTANT]
 > **This is not a live power meter.** Evergy publishes usage in batches, usually about a day late. The plugin shows the newest data Evergy has released. For live watts you need a monitor on your electrical panel.
