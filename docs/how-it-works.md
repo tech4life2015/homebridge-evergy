@@ -9,6 +9,10 @@ evergy.com sign-in  ->  Opower token  ->  usage, cost, bill forecast  ->  saved 
 3. **Save.** Everything goes in the `homebridge-evergy` folder inside your Homebridge storage folder: one JSON file and one CSV file per account.
 4. **Publish.** Homebridge sends the numbers to Apple Home.
 
+## Why it signs in as you
+
+Oracle documents an official [Opower API](https://docs.oracle.com/en/industries/utilities/integration-hub/), but its keys go to utilities and their approved partners, not to customers. The plugin instead uses your own Evergy login and reads the same data as Evergy's usage pages. The bill forecast uses the query from Oracle's GraphQL guide.
+
 ## The meter reading
 
 A meter must never run backwards, or Apple Home would record nonsense. The plugin adds up every hour since the first download and keeps the highest total it has reported. If Evergy later lowers an earlier hour, the meter waits until new usage catches up. Downloading more history later does not change the reading.
