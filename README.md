@@ -54,7 +54,7 @@ npm install git+https://github.com/tech4life2015/homebridge-evergy.git
 2. In Apple Home, choose **Add Accessory** and scan the bridge's **Matter** code.
 3. If you also want the number tiles, add the bridge's **HomeKit** code too. They are separate pairings.
 
-The meter has no tile in a room. Its usage counts toward the whole-home figure in the Energy view.
+The Energy view shows the meter as **All Home**, in watts. That is your average over the newest hour Evergy has published, usually from yesterday, even though Apple Home presents it as current. To leave it blank, turn off **Show average power on the Matter meter**.
 
 ## Number tiles
 
@@ -70,7 +70,7 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
 | Number tiles | `sensors` | `["latestDayUsage", "billToDateUsage"]` | Also `projectedUsage`, `billToDateCost`, `projectedCost` |
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
-| Show average power on the Matter meter | `matterEstimatedPower` | `false` | Average watts of the newest published hour, usually from yesterday |
+| Show average power on the Matter meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday |
 
 ```json
 {

@@ -32,7 +32,7 @@ Evergy usually publishes about a day late. The plugin skips a day until all its 
 - Check that Matter is on for the bridge that runs this plugin. The Homebridge log says so at startup if it is off.
 - Check that you added the bridge's **Matter** code, not only its HomeKit code.
 - The first reading sets the starting point. Usage shows only once Evergy publishes more.
-- The meter has no live power reading, because Evergy does not provide one. **Show average power on the Matter meter** fills it with an estimate from the newest published hour.
+- Check that **Show average power on the Matter meter** is on. The watts are an average for the newest published hour, not a live reading, so they change only when Evergy publishes more.
 
 ## A tile shows lux
 

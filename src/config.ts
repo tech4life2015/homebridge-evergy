@@ -34,6 +34,6 @@ export function parseConfig(raw: PlatformConfig): EvergyConfig {
       ? METRICS.filter((metric) => (raw.sensors as unknown[]).includes(metric))
       : ['latestDayUsage', 'billToDateUsage'],
     matterMeter: raw.matterMeter !== false,
-    matterEstimatedPower: raw.matterEstimatedPower === true,
+    matterEstimatedPower: raw.matterEstimatedPower !== false,
   };
 }

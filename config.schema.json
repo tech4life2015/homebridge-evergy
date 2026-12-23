@@ -71,7 +71,7 @@
       "matterEstimatedPower": {
         "title": "Show average power on the Matter meter",
         "type": "boolean",
-        "default": false,
+        "default": true,
         "description": "Reports the average watts of the latest published hour. That hour is usually from yesterday, but Apple Home will show it as current."
       }
     }
