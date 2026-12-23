@@ -2,7 +2,7 @@
   "name": "homebridge-evergy",
   "displayName": "Evergy Energy",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Homebridge plugin that adds your Evergy electric usage to Apple Home's Energy view through Matter.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/tech4life2015/homebridge-evergy#readme",

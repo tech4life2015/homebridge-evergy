@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.1
+
+- First version published by GitHub, with a signed record of where it was built. The plugin itself is unchanged.
+
 ## 0.1.0
 
 First release.
