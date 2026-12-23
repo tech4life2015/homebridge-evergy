@@ -2,9 +2,9 @@
 
 ## Check your login
 
-Open the plugin's settings, enter your username and password, and select **Test sign-in**. It says what Evergy answered, and saves nothing.
+After you save your username and password and restart Homebridge, the Homebridge log shows whether the sign-in worked. If it did not, the log says what Evergy answered.
 
-Without the Homebridge UI, run this on the Homebridge server with your own details:
+To check a login without saving it, run this on the Homebridge server with your own details:
 
 ```sh
 EVERGY_USERNAME='you@example.com' EVERGY_PASSWORD='your password' npx -p homebridge-evergy evergy-check
