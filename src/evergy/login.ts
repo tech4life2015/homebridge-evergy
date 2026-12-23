@@ -8,6 +8,8 @@ import { AuthError, ServiceError } from './errors.js';
 import type { HttpSession } from './http.js';
 
 const SITE = 'https://www.evergy.com';
+/** The only service that may receive the password. */
+const SIGN_IN_DOMAIN = '.pingone.com';
 const MFA_FIELD = 'secure-account-option';
 
 export interface OpowerCredentials {
@@ -56,8 +58,9 @@ export function parseWidget(html: string): Widget {
     postProcessingApi: read('post-processing-api'),
     datasourceItemId: read('datasource-item-id'),
   };
-  if (!widget.apiRoot.startsWith('https://')) {
-    throw new ServiceError('The Evergy login page has changed (insecure sign-in address)');
+  const root = URL.parse(widget.apiRoot);
+  if (root?.protocol !== 'https:' || !root.hostname.endsWith(SIGN_IN_DOMAIN)) {
+    throw new ServiceError('The Evergy login page has changed (unexpected sign-in service)');
   }
   return widget;
 }

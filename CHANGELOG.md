@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.0
+
+- Security: your password now goes only to PingOne, the sign-in service Evergy uses, even if Evergy's login page names a different one.
+- Releases are now built and published in separate steps, so build tools cannot publish to npm.
+
 ## 0.1.2
 
 - Removed the **Test sign-in** button from the plugin settings. The Homebridge log shows whether the sign-in worked.

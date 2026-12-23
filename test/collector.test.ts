@@ -8,6 +8,7 @@ import { checkLogin } from '../src/check.js';
 import { collect } from '../src/collector.js';
 import { parseConfig } from '../src/config.js';
 import { AuthError, ServiceError } from '../src/evergy/errors.js';
+import { parseWidget } from '../src/evergy/login.js';
 import { AccountStore } from '../src/store.js';
 import { localDate, localMidnight, parseTimestamp } from '../src/time.js';
 import { fakeEvergy, type FakeOptions } from './fakeEvergy.js';
@@ -59,8 +60,17 @@ describe('sign-in', () => {
     const { fake, result } = run();
     await result;
     const withPassword = fake.calls.filter((call) => JSON.stringify(call.body).includes('pass"'));
-    expect(withPassword.map((call) => call.url.host)).toEqual(['auth.pingone.example']);
+    expect(withPassword.map((call) => call.url.host)).toEqual(['auth.pingone.com']);
   });
+
+  it.each(['https://pingone.example', 'https://auth.pingone.com.example', 'https://auth.pingone.com@bad.example', 'http://auth.pingone.com', 'nonsense'])(
+    'refuses a login page that names %s as the sign-in service', (root) => {
+      const settings = ['company-id', 'sk-api-key', 'policy-id', 'post-processing-api', 'datasource-item-id']
+        .map((name) => `data-davinci-${name}="x"`).join(' ');
+      const page = (address: string) => `<div class="davinci-widget-wrapper" ${settings} data-davinci-api-root="${address}">`;
+      expect(parseWidget(page('https://auth.pingone.com')).apiRoot).toBe('https://auth.pingone.com');
+      expect(() => parseWidget(page(root))).toThrow('unexpected sign-in service');
+    });
 });
 
 describe('usage', () => {
