@@ -39,7 +39,7 @@ Homebridge Evergy signs in to your Evergy account, downloads your usage from Opo
 
 1. In the Homebridge UI, open **Plugins** and search for `homebridge-evergy`.
 2. Install it, and enter your evergy.com username and password on the settings page.
-3. Save and restart Homebridge. The first download takes up to a minute or so. After that, the settings page says **Connected to Evergy**. If it does not, the Homebridge log says why.
+3. Save and restart Homebridge. The first download takes up to a minute or so. After that, the settings page says **Connected**, or tells you why the sign-in did not work.
 
 Or from a terminal:
 

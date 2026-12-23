@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
 
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from '../dist/settings.js';
-import { AccountStore } from '../dist/store.js';
+import { AccountStore, loadSignIn } from '../dist/store.js';
 
 /** Backs the settings page: shows saved usage and the Matter setup. */
 class EvergyUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
     this.onRequest('/usage', () => this.usage());
+    this.onRequest('/sign-in', () => this.signIn());
     this.onRequest('/matter', () => this.matter());
     this.ready();
   }
@@ -45,6 +46,17 @@ class EvergyUiServer extends HomebridgePluginUiServer {
       // Homebridge writes these files once the bridge has run. Without them, show the instructions.
       return false;
     }
+  }
+
+  /** Versions before 0.2.1 saved usage without a sign-in result, so fall back to when usage last arrived. */
+  async signIn() {
+    const directory = join(this.homebridgeStoragePath, DATA_DIRECTORY);
+    const result = await loadSignIn(directory);
+    if (result) {
+      return result;
+    }
+    const stores = (await AccountStore.loadAll(directory, (message) => console.warn(message))).filter((store) => store.active);
+    return stores.length > 0 ? { time: Math.max(...stores.map((store) => store.lastSuccess)), error: null, refused: false } : null;
   }
 
   async usage() {

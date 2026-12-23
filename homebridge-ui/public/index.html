@@ -34,11 +34,14 @@
     padding: 8px 10px; font-size: 1rem; margin-bottom: 12px;
   }
   .usage .reveal { display: flex; gap: 8px; align-items: flex-start; }
-  .usage .reveal button {
-    background: none; color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 12px; font-size: 1rem;
-  }
+  .usage .quiet { background: none; color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 12px; font-size: 1rem; }
+  .usage .state .quiet { padding: 5px 12px; font-size: .85rem; }
   .usage .check { display: flex; gap: 8px; align-items: baseline; }
-  .usage .status { font-size: .9rem; font-weight: 600; margin: 0 0 8px; color: inherit; }
+  .usage .state { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 0; font-size: .85rem; color: var(--ink-2); }
+  .usage .pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; color: #ffffff; background: #1f7a3d; }
+  .usage .pill.bad { background: #b3261e; }
+  .usage .state button { margin-left: auto; }
+  .usage #login-fields, .usage #matter-steps { margin-top: 12px; }
   .usage ol { font-size: .9rem; margin: 0; padding-left: 20px; }
   .usage li { margin-bottom: 4px; }
   .usage > details > summary { font-size: 1.1rem; }
@@ -50,22 +53,28 @@
 
 <section class="usage" id="login">
   <h2>Step 1: Sign in to Evergy</h2>
-  <p>Use the same username and password as evergy.com.</p>
-  <label for="username">Username</label>
-  <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <label for="password">Password</label>
-  <div class="reveal">
-    <input id="password" type="password" autocomplete="off">
-    <button type="button" id="reveal" aria-controls="password">Show</button>
+  <div class="state" id="login-state" hidden>
+    <span class="pill" id="login-pill"></span>
+    <span id="login-detail"></span>
+    <button type="button" class="quiet" id="login-update">Update sign-in</button>
   </div>
-  <p>Your login is stored on your Homebridge server and sent only to Evergy's sign-in service.</p>
-  <p class="status" id="login-status" role="status" hidden></p>
+  <div id="login-fields">
+    <p>Use the same username and password as evergy.com.</p>
+    <label for="username">Username</label>
+    <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="password">Password</label>
+    <div class="reveal">
+      <input id="password" type="password" autocomplete="off">
+      <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
+    </div>
+    <p>Your login is stored on your Homebridge server and sent only to Evergy's sign-in service. After a change, save and restart Homebridge.</p>
+  </div>
 </section>
 
 <section class="usage" id="matter">
   <h2>Step 2: Add the meter to Apple Home</h2>
   <p id="matter-intro">Matter is required. The normal HomeKit code does not work for this plugin.</p>
-  <p class="status" id="matter-status" role="status"></p>
+  <div class="state" role="status"><span class="pill" id="matter-pill"></span><span id="matter-detail"></span></div>
   <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
   <ol id="matter-steps" hidden>
     <li>Save these settings and restart Homebridge.</li>
@@ -252,10 +261,23 @@
     // Once the meter is in Apple Home, nothing is left to explain.
     $('matter-intro').hidden = on && paired;
     $('matter-steps').hidden = !on || paired;
-    $('matter-status').textContent = on ? `✓ Matter is on${paired ? ' and your meter is added' : ''}` : '✕ Matter is off, so usage cannot reach Apple Home';
+    $('matter-pill').textContent = on ? '✓ Matter is on' : '✕ Matter is off';
+    $('matter-pill').classList.toggle('bad', !on);
+    $('matter-detail').textContent = on ? (paired ? 'Your meter is added' : '') : 'Usage cannot reach Apple Home';
     $('matter-code').textContent = bridge
       ? 'On the Homebridge Plugins page, open this plugin\'s menu, choose Child Bridge Config, and find the Matter code.'
       : 'Find the Matter code of your main Homebridge bridge. If that bridge is already in the Home app, the meter appears by itself.';
+  }
+
+  /** After a sign-in, one line replaces the login boxes until they are needed again. */
+  function showLogin({ time, error, refused }) {
+    const when = new Date(time * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    $('login-pill').textContent = refused ? '✕ Sign-in did not work' : error ? '✕ Last check failed' : '✓ Connected';
+    $('login-pill').classList.toggle('bad', Boolean(error));
+    $('login-detail').textContent = error ? `${error} (${when}).${refused ? '' : ' The plugin will try again by itself.'}` : `Last checked ${when}`;
+    $('login-update').hidden = refused;
+    $('login-fields').hidden = !refused;
+    $('login-state').hidden = false;
   }
 
   if (await homebridge.userCurrentLightingMode() === 'dark') {
@@ -290,6 +312,16 @@
     $('reveal').textContent = hidden ? 'Show' : 'Hide';
   });
 
+  $('login-update').addEventListener('click', () => {
+    $('login-fields').hidden = false;
+    $('login-update').hidden = true;
+    $('username').focus();
+  });
+  const lastSignIn = config.username && config.password ? await homebridge.request('/sign-in').catch(() => null) : null;
+  if (lastSignIn) {
+    showLogin(lastSignIn);
+  }
+
   // Without a port, Homebridge picks one itself.
   const matter = await homebridge.request('/matter').catch(() => ({ mainBridge: false, paired: false }));
   if (!saved) {
@@ -301,13 +333,7 @@
   });
   showMatter(matter);
   try {
-    const known = await homebridge.request('/usage');
-    if (known.length > 0) {
-      const latest = new Date(Math.max(...known.map((account) => account.updated)) * 1000);
-      $('login-status').textContent = `✓ Connected to Evergy. Last checked ${latest.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}.`;
-      $('login-status').hidden = false;
-    }
-    accounts = known.filter((account) => account.days.length > 0);
+    accounts = (await homebridge.request('/usage')).filter((account) => account.days.length > 0);
   } catch (error) {
     homebridge.toast.error(error.message, 'Could not load saved usage');
     return;
