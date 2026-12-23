@@ -13,6 +13,10 @@
   "bugs": {
     "url": "https://github.com/tech4life2015/homebridge-evergy/issues"
   },
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://buymeacoffee.com/foroic"
+  },
   "keywords": [
     "homebridge-plugin",
     "supports-matter",
