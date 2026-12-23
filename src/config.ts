@@ -11,7 +11,6 @@ export interface EvergyConfig {
   sensors: Metric[];
   matterMeter: boolean;
   matterEstimatedPower: boolean;
-  declineMfaPrompt: boolean;
 }
 
 function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
@@ -36,6 +35,5 @@ export function parseConfig(raw: PlatformConfig): EvergyConfig {
       : ['latestDayUsage', 'billToDateUsage'],
     matterMeter: raw.matterMeter !== false,
     matterEstimatedPower: raw.matterEstimatedPower === true,
-    declineMfaPrompt: raw.declineMfaPrompt === true,
   };
 }

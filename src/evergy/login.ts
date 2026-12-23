@@ -85,12 +85,7 @@ export function isMfaEnrollmentPrompt(data: Json): boolean {
   return typeof html === 'string' && html.includes(`name="${MFA_FIELD}"`);
 }
 
-export async function login(
-  http: HttpSession,
-  username: string,
-  password: string,
-  options: { declineMfaPrompt: boolean },
-): Promise<OpowerCredentials> {
+export async function login(http: HttpSession, username: string, password: string): Promise<OpowerCredentials> {
   const widget = parseWidget(await (await http.request(`${SITE}/log-in`)).text());
 
   const sdk = await http.json(
@@ -134,12 +129,7 @@ export async function login(
   connectionId = text(next, 'connectionId');
 
   if (isMfaEnrollmentPrompt(next)) {
-    if (!options.declineMfaPrompt) {
-      throw new AuthError(
-        'Evergy is asking whether to set up multifactor authentication. Sign in at evergy.com and answer it, ' +
-          'or let the plugin answer "No" with the "Decline MFA prompt" setting',
-      );
-    }
+    // This only turns down an offer. The plugin has no way to enter a code, so "Yes" would lock it out.
     next = await step('customHTMLTemplate', {
       id,
       eventName: 'continue',

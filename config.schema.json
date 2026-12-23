@@ -73,12 +73,6 @@
         "type": "boolean",
         "default": false,
         "description": "Reports the average watts of the latest published hour. That hour is usually from yesterday, but Apple Home will show it as current."
-      },
-      "declineMfaPrompt": {
-        "title": "Decline MFA prompt",
-        "type": "boolean",
-        "default": false,
-        "description": "If Evergy offers to set up multifactor authentication during sign-in, answer No on your behalf. Otherwise the plugin stops and asks you to answer it at evergy.com."
       }
     }
   },
@@ -96,7 +90,7 @@
       "title": "Advanced",
       "expandable": true,
       "expanded": false,
-      "items": ["refreshHours", "historyDays", "matterEstimatedPower", "declineMfaPrompt"]
+      "items": ["refreshHours", "historyDays", "matterEstimatedPower"]
     }
   ]
 }

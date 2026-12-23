@@ -71,7 +71,6 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
 | Show average power on the Matter meter | `matterEstimatedPower` | `false` | Average watts of the newest published hour, usually from yesterday |
-| Decline MFA prompt | `declineMfaPrompt` | `false` | See [troubleshooting](docs/troubleshooting.md#evergy-asks-about-multifactor-authentication) |
 
 ```json
 {
@@ -89,7 +88,7 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
 
 ## Limits
 
-- Accounts with multifactor authentication turned on are not supported.
+- Accounts with multifactor authentication turned on are not supported. If Evergy offers to set it up during sign-in, the plugin [answers "No"](docs/troubleshooting.md#evergy-asks-about-multifactor-authentication).
 - Apple Home cannot load past usage from a plugin. Its Energy view starts from the day you add the meter; older usage is in the plugin's settings.
 - Usage reaches Apple Home when Evergy publishes it, so Apple Home may place it on the day it arrived.
 - For homes with solar, the meter counts energy taken from the grid. Hours with net export count as zero there, and as negative numbers in the history and CSV.

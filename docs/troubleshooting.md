@@ -18,10 +18,7 @@ Sign in at [evergy.com](https://www.evergy.com/log-in) with the same details. Af
 
 ## Evergy asks about multifactor authentication
 
-Evergy sometimes offers to set up multifactor authentication after the password. The plugin will not answer a security question for you, so it stops. Either:
-
-- sign in at evergy.com and answer it yourself, then restart Homebridge, or
-- turn on **Decline MFA prompt**, which answers "No" each time.
+Evergy sometimes offers to set up multifactor authentication after the password. The plugin always answers "No", because it cannot enter the codes that Evergy would then ask for. This changes nothing on an account that already has it turned on, and you can still turn it on yourself at evergy.com.
 
 The plugin cannot sign in to an account that has multifactor authentication turned on.
 
