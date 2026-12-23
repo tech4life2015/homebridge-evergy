@@ -23,19 +23,11 @@ Never commit credentials, account numbers or real usage.
 
 The Homebridge UI finds plugins on npm, so a release there is what makes the plugin installable for everyone.
 
-**First release only**, from your own computer, with an [npm account](https://www.npmjs.com/signup):
+1. In a pull request, run `npm version patch --no-git-tag-version` (or `minor`, `major`) and update `CHANGELOG.md`.
+2. After it is merged, create a GitHub release on `main` with a new tag for that version, such as `v0.1.1`. The Release workflow tests the plugin and publishes it to npm.
 
-```sh
-npm login
-npm publish
-```
+A pre-release does not publish. npm never accepts the same version twice, so every release needs a new number.
 
-Then open the package's settings on npmjs.com and add a **trusted publisher**: GitHub Actions, this repository, workflow `release.yml`. No npm token has to be stored on GitHub.
-
-**Every later release:**
-
-1. Update `CHANGELOG.md`.
-2. Run `npm version patch` (or `minor`, `major`) and `git push --follow-tags`.
-3. Create a GitHub release for that tag. The Release workflow publishes it to npm.
+npm trusts the workflow through the package's **Trusted Publisher** setting on npmjs.com: GitHub Actions, this repository, workflow `release.yml`, with `npm publish` allowed. No npm token is stored on GitHub. npm drops a new or changed setting that has not published anything within 2 days.
 
 Once it has been stable for a while, you can ask for the "Verified" badge at [homebridge/plugins](https://github.com/homebridge/plugins).
