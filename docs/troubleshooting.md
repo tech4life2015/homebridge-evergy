@@ -2,7 +2,7 @@
 
 ## Check your login
 
-After you save your username and password and restart Homebridge, the Homebridge log shows whether the sign-in worked. If it did not, the log says what Evergy answered.
+After you save your username and password and restart Homebridge, the settings page says **Connected** and when it last checked. If the sign-in did not work, the page and the Homebridge log say what Evergy answered. To change your login, select **Update sign-in**.
 
 To check a login without saving it, run this on the Homebridge server with your own details:
 

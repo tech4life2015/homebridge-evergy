@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.1
+
+- Simpler settings page: sign in, then add the meter to Apple Home. The login boxes are now part of the sign-in step, and settings you rarely need are under **More settings**.
+- Once the meter is in Apple Home, the pairing instructions disappear.
+- After sign-in, step 1 shows **Connected** with an **Update sign-in** button instead of the login boxes. If a sign-in fails, it says why.
+- After a refused sign-in, a restart tries again right away.
+
 ## 0.2.0
 
 - Security: your password now goes only to PingOne, the sign-in service Evergy uses, even if Evergy's login page names a different one.

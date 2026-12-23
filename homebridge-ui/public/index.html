@@ -28,23 +28,59 @@
   .usage table { width: 100%; border-collapse: collapse; }
   .usage th, .usage td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
   .usage th:first-child, .usage td:first-child { text-align: left; }
-  .usage #matter-status { font-size: .9rem; }
-  .usage #matter-status strong { display: block; }
-  .usage #matter-on { margin-top: 12px; }
+  .usage label { display: block; font-size: .9rem; margin: 0 0 4px; }
+  .usage input:not([type="checkbox"]) {
+    display: block; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px;
+    padding: 8px 10px; font-size: 1rem; margin-bottom: 12px;
+  }
+  .usage .reveal { display: flex; gap: 8px; align-items: flex-start; }
+  .usage .quiet { background: none; color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 12px; font-size: 1rem; }
+  .usage .state .quiet { padding: 5px 12px; font-size: .85rem; }
+  .usage .check { display: flex; gap: 8px; align-items: baseline; }
+  .usage .state { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 0; font-size: .85rem; color: var(--ink-2); }
+  .usage .pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; color: #ffffff; background: #1f7a3d; }
+  .usage .pill.bad { background: #b3261e; }
+  .usage .state button { margin-left: auto; }
+  .usage #login-fields, .usage #matter-steps { margin-top: 12px; }
+  .usage ol { font-size: .9rem; margin: 0; padding-left: 20px; }
+  .usage li { margin-bottom: 4px; }
+  .usage > details > summary { font-size: 1.1rem; }
+  .usage > details { margin-top: 0; }
+  .usage > details[open] > summary { margin-bottom: 12px; }
   .support { font-size: .85rem; text-align: center; }
   .usage [hidden] { display: none; }
 </style>
 
 <section class="usage" id="login">
-  <h2>Sign in to Evergy</h2>
-  <p>Enter your evergy.com username and password in the boxes below, then save and restart Homebridge. The Homebridge log shows whether the sign-in worked.</p>
+  <h2>Step 1: Sign in to Evergy</h2>
+  <div class="state" id="login-state" hidden>
+    <span class="pill" id="login-pill"></span>
+    <span id="login-detail"></span>
+    <button type="button" class="quiet" id="login-update">Update sign-in</button>
+  </div>
+  <div id="login-fields">
+    <p>Use the same username and password as evergy.com.</p>
+    <label for="username">Username</label>
+    <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="password">Password</label>
+    <div class="reveal">
+      <input id="password" type="password" autocomplete="off">
+      <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
+    </div>
+    <p>Your login is stored on your Homebridge server and sent only to Evergy's sign-in service. After a change, save and restart Homebridge.</p>
+  </div>
 </section>
 
 <section class="usage" id="matter">
-  <h2>Matter is required</h2>
-  <p>Apple Home's Energy section only reads usage through Matter. The normal HomeKit code does not work for this plugin.</p>
-  <div id="matter-status" role="status" aria-live="polite"></div>
+  <h2>Step 2: Add the meter to Apple Home</h2>
+  <p id="matter-intro">Matter is required. The normal HomeKit code does not work for this plugin.</p>
+  <div class="state" role="status"><span class="pill" id="matter-pill"></span><span id="matter-detail"></span></div>
   <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
+  <ol id="matter-steps" hidden>
+    <li>Save these settings and restart Homebridge.</li>
+    <li id="matter-code"></li>
+    <li>In the Home app, choose <strong>Add Accessory</strong> and scan that code.</li>
+  </ol>
 </section>
 
 <section class="usage" id="usage" hidden>
@@ -66,6 +102,20 @@
     </details>
     <p id="csv" style="margin: 12px 0 0"></p>
   </div>
+</section>
+
+<section class="usage">
+  <details>
+    <summary>More settings</summary>
+    <label for="refreshHours">Check for new usage every (hours)</label>
+    <input id="refreshHours" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="6">
+    <label for="historyDays">Days of past usage to download</label>
+    <input id="historyDays" type="number" inputmode="numeric" min="7" max="1095" step="1" placeholder="90">
+    <label class="check"><input id="matterEstimatedPower" type="checkbox"> Show average power on the meter</label>
+    <p>Apple Home shows these watts as current, but they are the average of the newest hour Evergy has published, usually from yesterday.</p>
+    <label for="name">Name in the Homebridge log</label>
+    <input id="name" type="text" placeholder="Evergy">
+  </details>
 </section>
 
 <p class="support">Find this plugin useful? <a href="https://buymeacoffee.com/foroic" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> to support updates.</p>
@@ -192,19 +242,8 @@
     const latest = account.days.at(-1);
     const bill = account.forecast?.usageToDate ?? null;
     $('summary').textContent = `${kwh(latest.kwh)} on ${dateLabel(latest.date, { month: 'long', day: 'numeric' })}, the latest complete day.` +
-      (bill === null ? '' : ` This bill so far: ${kwh(bill)}, ${money(account.forecast.costToDate)}.`) +
-      ` Last checked ${new Date(account.updated * 1000).toLocaleString('en-US')}.`;
+      (bill === null ? '' : ` This bill so far: ${kwh(bill)}, ${money(account.forecast.costToDate)}.`);
     $('csv').textContent = `Hourly data is saved on your Homebridge server at ${account.csvPath}`;
-  }
-
-  function showMatterStatus(title, lines) {
-    const heading = document.createElement('strong');
-    heading.textContent = title;
-    $('matter-status').replaceChildren(heading, ...lines.map((line) => {
-      const row = document.createElement('div');
-      row.textContent = line;
-      return row;
-    }));
   }
 
   /** Give the plugin its own Matter bridge, or add Matter to the one it has. */
@@ -215,39 +254,84 @@
     return { ...config, _bridge: { ...bridge, matter: { port: bridge.matter?.port ?? port } } };
   }
 
-  async function showMatter(mainBridge) {
-    const [config = {}] = await homebridge.getPluginConfig();
-    const { matter } = config._bridge ?? {};
-    const on = config._bridge ? Boolean(matter) && matter.enabled !== false && !matter.externalsOnly : mainBridge;
+  function showMatter({ mainBridge, paired }) {
+    const { _bridge: bridge } = config;
+    const on = bridge ? Boolean(bridge.matter) && bridge.matter.enabled !== false && !bridge.matter.externalsOnly : mainBridge;
     $('matter-on').hidden = on;
-    if (on) {
-      showMatterStatus('✓ Matter is on', [config._bridge
-        ? 'To add the meter, save and restart Homebridge. Then open this plugin\'s menu, choose Child Bridge Config, and scan the Matter code in the Home app.'
-        : 'To add the meter, scan the Matter code of your main Homebridge bridge in the Home app.']);
-    } else {
-      showMatterStatus('✕ Matter is off, so usage cannot reach Apple Home', []);
-    }
+    // Once the meter is in Apple Home, nothing is left to explain.
+    $('matter-intro').hidden = on && paired;
+    $('matter-steps').hidden = !on || paired;
+    $('matter-pill').textContent = on ? '✓ Matter is on' : '✕ Matter is off';
+    $('matter-pill').classList.toggle('bad', !on);
+    $('matter-detail').textContent = on ? (paired ? 'Your meter is added' : '') : 'Usage cannot reach Apple Home';
+    $('matter-code').textContent = bridge
+      ? 'On the Homebridge Plugins page, open this plugin\'s menu, choose Child Bridge Config, and find the Matter code.'
+      : 'Find the Matter code of your main Homebridge bridge. If that bridge is already in the Home app, the meter appears by itself.';
   }
 
-  homebridge.showSpinner();
-  // Without a port, Homebridge picks one itself.
-  const { mainBridge, port } = await homebridge.request('/matter').catch(() => ({ mainBridge: false }));
-  // Homebridge shows the form only for a saved config block, and a new install has none.
-  if ((await homebridge.getPluginConfig()).length === 0) {
-    await homebridge.updatePluginConfig([mainBridge ? { name: 'Evergy' } : withMatter({ name: 'Evergy' }, port)]);
+  /** After a sign-in, one line replaces the login boxes until they are needed again. */
+  function showLogin({ time, error, refused }) {
+    const when = new Date(time * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    $('login-pill').textContent = refused ? '✕ Sign-in did not work' : error ? '✕ Last check failed' : '✓ Connected';
+    $('login-pill').classList.toggle('bad', Boolean(error));
+    $('login-detail').textContent = error ? `${error} (${when}).${refused ? '' : ' The plugin will try again by itself.'}` : `Last checked ${when}`;
+    $('login-update').hidden = refused;
+    $('login-fields').hidden = !refused;
+    $('login-state').hidden = false;
   }
-  $('matter-on').addEventListener('click', async () => {
-    const [config = {}, ...others] = await homebridge.getPluginConfig();
-    await homebridge.updatePluginConfig([withMatter(config, port), ...others]);
-    await showMatter(mainBridge);
-  });
-  await showMatter(mainBridge);
-  homebridge.showSchemaForm();
-  // Hiding the spinner also makes Homebridge redraw. Without that, it can miss a config block added after it first drew the page.
-  homebridge.hideSpinner();
+
   if (await homebridge.userCurrentLightingMode() === 'dark') {
     document.querySelectorAll('.usage').forEach((section) => section.classList.add('dark'));
   }
+
+  const [saved, ...others] = await homebridge.getPluginConfig();
+  let config = saved ?? { name: 'Evergy' };
+  // Homebridge writes this to disk when someone selects Save.
+  const update = (changes) => {
+    config = { ...config, ...changes };
+    return homebridge.updatePluginConfig([config, ...others]);
+  };
+
+  for (const key of ['username', 'password', 'name']) {
+    $(key).value = config[key] ?? '';
+    $(key).addEventListener('input', () => update({ [key]: $(key).value || (key === 'name' ? 'Evergy' : '') }));
+  }
+  for (const key of ['refreshHours', 'historyDays']) {
+    const input = $(key);
+    // An empty box means the default. JSON leaves out undefined values.
+    const read = () => input.value === '' ? undefined : Math.round(Math.min(input.max, Math.max(input.min, Number(input.value))));
+    input.value = config[key] ?? '';
+    input.addEventListener('input', () => update({ [key]: read() }));
+    input.addEventListener('change', () => { input.value = read() ?? ''; });
+  }
+  $('matterEstimatedPower').checked = config.matterEstimatedPower !== false;
+  $('matterEstimatedPower').addEventListener('change', (event) => update({ matterEstimatedPower: event.target.checked }));
+  $('reveal').addEventListener('click', () => {
+    const hidden = $('password').type === 'text';
+    $('password').type = hidden ? 'password' : 'text';
+    $('reveal').textContent = hidden ? 'Show' : 'Hide';
+  });
+
+  $('login-update').addEventListener('click', () => {
+    $('login-fields').hidden = false;
+    $('login-update').hidden = true;
+    $('username').focus();
+  });
+  const lastSignIn = config.username && config.password ? await homebridge.request('/sign-in').catch(() => null) : null;
+  if (lastSignIn) {
+    showLogin(lastSignIn);
+  }
+
+  // Without a port, Homebridge picks one itself.
+  const matter = await homebridge.request('/matter').catch(() => ({ mainBridge: false, paired: false }));
+  if (!saved) {
+    await update(matter.mainBridge ? {} : withMatter(config, matter.port));
+  }
+  $('matter-on').addEventListener('click', async () => {
+    await update(withMatter(config, matter.port));
+    showMatter(matter);
+  });
+  showMatter(matter);
   try {
     accounts = (await homebridge.request('/usage')).filter((account) => account.days.length > 0);
   } catch (error) {

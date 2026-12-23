@@ -7,7 +7,7 @@ import { parseConfig, type EvergyConfig } from './config.js';
 import { AuthError } from './evergy/errors.js';
 import { MatterMeters } from './meter.js';
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
-import { AccountStore } from './store.js';
+import { AccountStore, loadSignIn, saveSignIn } from './store.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -66,7 +66,9 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
       await this.publish();
     }
     const age = active.length > 0 ? Date.now() - Math.min(...active.map((store) => store.lastSuccess)) * 1000 : Infinity;
-    this.schedule(age >= 0 && age < FRESH ? FRESH - age : 0);
+    // After a refused login, a restart usually means the login was just corrected.
+    const refused = (await loadSignIn(this.directory))?.refused === true;
+    this.schedule(!refused && age >= 0 && age < FRESH ? FRESH - age : 0);
   }
 
   private schedule(delay: number): void {
@@ -85,7 +87,9 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
         this.log.warn('Signed in, but this Evergy login has no electric accounts');
       }
       this.schedule(interval);
+      await this.recordSignIn();
     } catch (error) {
+      await this.recordSignIn(error as Error);
       if (error instanceof AuthError) {
         // Repeating a bad sign-in could lock the account, so wait for a restart.
         this.log.error(`${error.message}. Updates are paused until Homebridge restarts.`);
@@ -99,6 +103,11 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
       }
     }
     await this.publish();
+  }
+
+  private async recordSignIn(error?: Error): Promise<void> {
+    await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError)
+      .catch((reason) => this.log.debug('Could not save the sign-in result:', (reason as Error).message));
   }
 
   private async publish(): Promise<void> {

@@ -9,7 +9,7 @@ import { collect } from '../src/collector.js';
 import { parseConfig } from '../src/config.js';
 import { AuthError, ServiceError } from '../src/evergy/errors.js';
 import { parseWidget } from '../src/evergy/login.js';
-import { AccountStore } from '../src/store.js';
+import { AccountStore, loadSignIn, saveSignIn } from '../src/store.js';
 import { localDate, localMidnight, parseTimestamp } from '../src/time.js';
 import { fakeEvergy, type FakeOptions } from './fakeEvergy.js';
 
@@ -71,6 +71,16 @@ describe('sign-in', () => {
       expect(parseWidget(page('https://auth.pingone.com')).apiRoot).toBe('https://auth.pingone.com');
       expect(() => parseWidget(page(root))).toThrow('unexpected sign-in service');
     });
+});
+
+describe('sign-in result', () => {
+  it('is remembered for the settings page', async () => {
+    expect(await loadSignIn(directory)).toBeUndefined();
+    await saveSignIn(directory, 'Evergy rejected this password', true);
+    expect(await loadSignIn(directory)).toMatchObject({ error: 'Evergy rejected this password', refused: true });
+    await saveSignIn(directory, null);
+    expect(await loadSignIn(directory)).toMatchObject({ error: null, refused: false });
+  });
 });
 
 describe('usage', () => {

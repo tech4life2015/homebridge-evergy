@@ -38,6 +38,31 @@ async function writeAtomically(path: string, content: string): Promise<void> {
   await rename(temporary, path);
 }
 
+/** How the latest try to reach Evergy went, for the settings page. */
+export interface SignInResult {
+  /** Epoch seconds. */
+  time: number;
+  error: string | null;
+  /** True when the login itself was refused, not just a failed connection. */
+  refused: boolean;
+}
+
+const SIGN_IN_FILE = 'sign-in.json';
+
+export async function saveSignIn(directory: string, error: string | null, refused = false): Promise<void> {
+  const result: SignInResult = { time: Math.floor(Date.now() / 1000), error, refused };
+  await writeAtomically(join(directory, SIGN_IN_FILE), JSON.stringify(result));
+}
+
+/** Undefined before the first try. */
+export async function loadSignIn(directory: string): Promise<SignInResult | undefined> {
+  try {
+    return JSON.parse(await readFile(join(directory, SIGN_IN_FILE), 'utf8')) as SignInResult;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Everything known about one electric account, kept on disk between restarts. */
 export class AccountStore {
   private readonly byStart = new Map<number, UsageRead>();
