@@ -1,23 +1,49 @@
 name: Release
 
+# Publishes when a merge to main changes the version in package.json.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths: [package.json]
 
 permissions:
-  contents: read
+  contents: write # tag and GitHub release
   id-token: write # npm trusted publishing
+
+concurrency: release
 
 jobs:
   publish:
-    if: ${{ !github.event.release.prerelease }} # test builds stay off npm
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Look for a new version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "v$version is already released."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.version.outputs.new
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@11
-      - run: npm ci
-      - run: npm publish # prepublishOnly lints, builds and tests first
+      - if: steps.version.outputs.new
+        run: npm install -g npm@11
+      - if: steps.version.outputs.new
+        run: npm ci
+      - if: steps.version.outputs.new
+        run: npm publish # prepublishOnly lints, builds and tests first
+      - name: Create the GitHub release
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The notes are this version's section of the changelog.
+          awk -v heading="## $VERSION" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
