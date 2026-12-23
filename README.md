@@ -101,7 +101,6 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Troubleshooting](docs/troubleshooting.md)
 - [How it works](docs/how-it-works.md)
 - [Report a problem](https://github.com/tech4life2015/homebridge-evergy/issues)
-- [Contributing and releasing](CONTRIBUTING.md)
 
 ## Support this plugin
 
