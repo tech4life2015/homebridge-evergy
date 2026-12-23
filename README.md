@@ -100,6 +100,10 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Report a problem](https://github.com/tech4life2015/homebridge-evergy/issues)
 - [Contributing and releasing](CONTRIBUTING.md)
 
+## Support this plugin
+
+The plugin is free. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/foroic) to support updates.
+
 ## Credits
 
 The Evergy sign-in and Opower formats come from [tronikos/opower](https://github.com/tronikos/opower), which also powers Home Assistant's Opower integration.
