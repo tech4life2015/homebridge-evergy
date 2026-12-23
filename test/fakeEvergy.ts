@@ -1,8 +1,8 @@
 import type { FetchLike } from '../src/evergy/http.js';
 import { addDays, localDate, parseTimestamp } from '../src/time.js';
 
-const API = 'https://auth.pingone.example/widget';
-const ORCHESTRATE = 'https://orchestrate-api.pingone.example/widget';
+const API = 'https://auth.pingone.com/widget';
+const ORCHESTRATE = 'https://orchestrate-api.pingone.com/widget';
 
 export interface FakeOptions {
   password?: string;
