@@ -224,6 +224,10 @@
     }
   });
 
+  // Homebridge shows the form only for a saved config block, and a new install has none.
+  if ((await homebridge.getPluginConfig()).length === 0) {
+    await homebridge.updatePluginConfig([{ name: 'Evergy' }]);
+  }
   homebridge.showSchemaForm();
   if (await homebridge.userCurrentLightingMode() === 'dark') {
     document.querySelectorAll('.usage').forEach((section) => section.classList.add('dark'));
@@ -234,12 +238,10 @@
     homebridge.toast.error(error.message, 'Could not load saved usage');
     return;
   }
-  $('usage').hidden = false;
   if (accounts.length === 0) {
-    $('history').hidden = true;
-    $('summary').textContent = 'Your usage history will appear here after the plugin has signed in and downloaded it.';
     return;
   }
+  $('usage').hidden = false;
   accounts.forEach((account, index) => $('account').add(new Option(`Account ending ${account.label}`, index)));
   $('account').hidden = accounts.length === 1;
   $('range').addEventListener('change', render);
