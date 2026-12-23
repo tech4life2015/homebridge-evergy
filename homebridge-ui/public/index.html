@@ -28,8 +28,17 @@
   .usage table { width: 100%; border-collapse: collapse; }
   .usage th, .usage td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
   .usage th:first-child, .usage td:first-child { text-align: left; }
+  .usage #result:not(:empty) { margin-top: 12px; font-size: .9rem; }
+  .usage #result strong { display: block; }
   .usage [hidden] { display: none; }
 </style>
+
+<section class="usage" id="login">
+  <h2>Sign in to Evergy</h2>
+  <p>Enter your evergy.com username and password in the boxes below, then test them. When the test passes, save and restart Homebridge.</p>
+  <button type="button" class="btn btn-primary" id="test">Test sign-in</button>
+  <div id="result" role="status" aria-live="polite"></div>
+</section>
 
 <section class="usage" id="usage" hidden>
   <h2>Electric usage</h2>
@@ -179,9 +188,45 @@
     $('csv').textContent = `Hourly data is saved on your Homebridge server at ${account.csvPath}`;
   }
 
+  function showResult(title, lines) {
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    $('result').replaceChildren(heading, ...lines.map((line) => {
+      const row = document.createElement('div');
+      row.textContent = line;
+      return row;
+    }));
+  }
+
+  $('test').addEventListener('click', async () => {
+    const [config = {}] = await homebridge.getPluginConfig();
+    if (!config.username || !config.password) {
+      showResult('Enter your username and password below first.', []);
+      return;
+    }
+    $('test').disabled = true;
+    showResult('Signing in to Evergy…', ['This can take up to a minute.']);
+    try {
+      const result = await homebridge.request('/test-login', config);
+      if (!result.ok) {
+        showResult('✕ Sign-in did not work', [result.message]);
+      } else if (result.accounts.length === 0) {
+        showResult('✕ Signed in, but this login has no electric accounts', []);
+      } else {
+        showResult('✓ Signed in', [...result.accounts.map(({ label, latestDay }) => `Account ending ${label}: ` + (latestDay
+          ? `${kwh(latestDay.kwh)} on ${dateLabel(latestDay.date, { month: 'long', day: 'numeric' })}, the latest complete day`
+          : 'no complete day of usage published yet')), 'Now save, then restart Homebridge.']);
+      }
+    } catch (error) {
+      showResult('✕ The test could not run', [error.message]);
+    } finally {
+      $('test').disabled = false;
+    }
+  });
+
   homebridge.showSchemaForm();
   if (await homebridge.userCurrentLightingMode() === 'dark') {
-    $('usage').classList.add('dark');
+    document.querySelectorAll('.usage').forEach((section) => section.classList.add('dark'));
   }
   try {
     accounts = (await homebridge.request('/usage')).filter((account) => account.days.length > 0);

@@ -1,14 +1,16 @@
 # Troubleshooting
 
-## Check your login outside Homebridge
+## Check your login
 
-On the Homebridge server, with your own details:
+Open the plugin's settings, enter your username and password, and select **Test sign-in**. It says what Evergy answered, and saves nothing.
+
+Without the Homebridge UI, run this on the Homebridge server with your own details:
 
 ```sh
 EVERGY_USERNAME='you@example.com' EVERGY_PASSWORD='your password' npx -p homebridge-evergy evergy-check
 ```
 
-It signs in, downloads a week of usage and prints a summary. It saves nothing. Your shell may keep the command, and so the password, in its history.
+Your shell may keep the command, and so the password, in its history.
 
 ## "Evergy rejected this password" or "does not recognise this username"
 

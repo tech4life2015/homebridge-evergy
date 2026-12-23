@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { checkLogin } from '../src/check.js';
 import { collect } from '../src/collector.js';
 import { parseConfig } from '../src/config.js';
 import { AuthError, ServiceError } from '../src/evergy/errors.js';
@@ -122,6 +123,16 @@ describe('usage', () => {
   it('stops at the start of service', async () => {
     const [store] = await run({ oldest: '2026-07-01' }).result;
     expect(store!.reads).toHaveLength(13 * 24);
+  });
+});
+
+describe('login test', () => {
+  it('summarises a working login and explains a broken one', async () => {
+    const { fetch } = fakeEvergy({ publishedUntil: Math.floor(Date.now() / 1000) - 36 * 3600 });
+    const [account] = await checkLogin({ username: 'user', password: 'pass' }, undefined, fetch);
+    expect(account).toMatchObject({ label: '6789', latestDay: { kwh: expect.any(Number) } });
+    await expect(checkLogin({ username: 'user', password: 'wrong' }, undefined, fetch)).rejects.toThrow('rejected this password');
+    await expect(checkLogin({}, undefined, fetch)).rejects.toThrow('username and password');
   });
 });
 

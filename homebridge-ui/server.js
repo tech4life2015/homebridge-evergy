@@ -2,15 +2,26 @@ import { join } from 'node:path';
 
 import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
 
+import { checkLogin } from '../dist/check.js';
 import { DATA_DIRECTORY } from '../dist/settings.js';
 import { AccountStore } from '../dist/store.js';
 
-/** Serves saved usage to the settings page. Never contacts Evergy. */
+/** Backs the settings page: shows saved usage, and tests a login when asked. */
 class EvergyUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
     this.onRequest('/usage', () => this.usage());
+    this.onRequest('/test-login', (config) => this.testLogin(config));
     this.ready();
+  }
+
+  /** Uses the details on the page, saved or not. A failed login is an answer, not an error. */
+  async testLogin(config) {
+    try {
+      return { ok: true, accounts: await checkLogin(config ?? {}) };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
   }
 
   async usage() {
