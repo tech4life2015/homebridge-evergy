@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 0.1.3
+## 0.2.0
 
 - Security: your password now goes only to PingOne, the sign-in service Evergy uses, even if Evergy's login page names a different one.
 - Releases are now built and published in separate steps, so build tools cannot publish to npm.
