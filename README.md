@@ -19,6 +19,9 @@ Homebridge Evergy signs in to your Evergy account, downloads your usage from Opo
 > [!IMPORTANT]
 > **This is not a live power meter.** Evergy publishes usage in batches, usually about a day late. The plugin shows the newest data Evergy has released. For live watts you need a monitor on your electrical panel.
 
+> [!IMPORTANT]
+> **Matter must be on.** Apple Home's Energy section only reads usage through Matter, so the normal HomeKit code does not work for this plugin. New installs turn Matter on for you. You then [add the Matter code](#add-the-meter-to-apple-home) in the Home app.
+
 ![Usage history in the plugin settings, shown with sample data](docs/images/history.png)
 
 ## What you get
@@ -26,7 +29,6 @@ Homebridge Evergy signs in to your Evergy account, downloads your usage from Opo
 | | Where it appears | Needs |
 | --- | --- | --- |
 | **Electricity meter** | Apple Home's Energy view | iOS 27, Homebridge 2.5 or later, Matter turned on |
-| **Number tiles**: latest day, this bill, projected bill (kWh or $) | Apple Home, automations | Any supported Homebridge |
 | **Usage history** by day and month, with cost | The plugin's settings in Homebridge | Homebridge UI |
 | **Every hour as a CSV file** | Your Homebridge server | Nothing else |
 
@@ -48,17 +50,13 @@ To try the newest code before it is released, open the terminal in the Homebridg
 npm install git+https://github.com/tech4life2015/homebridge-evergy.git
 ```
 
-### Turn on the electricity meter
+### Add the meter to Apple Home
 
-1. In the Homebridge UI, open the plugin's menu and choose **Child Bridge Config**. Turn on the child bridge and **Matter**, then restart.
-2. In Apple Home, choose **Add Accessory** and scan the bridge's **Matter** code.
-3. If you also want the number tiles, add the bridge's **HomeKit** code too. They are separate pairings.
+1. Open the plugin's settings and check that they say **Matter is on**. If not, select **Turn on Matter**, save, and restart Homebridge. Unless your main bridge already uses Matter, a new install gives the plugin its own bridge with only Matter on.
+2. In the Homebridge UI, open the plugin's menu, choose **Child Bridge Config**, and find the **Matter** code.
+3. In Apple Home, choose **Add Accessory** and scan it.
 
-The meter has no tile in a room. Its usage counts toward the whole-home figure in the Energy view.
-
-## Number tiles
-
-HomeKit has no type for kWh or dollars, so each number appears as a light sensor: **31 lux means 31 kWh, or $31 on a cost tile**. This is a common Homebridge workaround, and it lets you use the numbers in automations. Turn the tiles off in settings if you only want the Matter meter.
+The Energy view shows the meter as **All Home**, in watts. That is your average over the newest hour Evergy has published, usually from yesterday, even though Apple Home presents it as current. To leave it blank, turn off **Show average power on the meter**.
 
 ## Settings
 
@@ -66,12 +64,9 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
 | --- | --- | --- | --- |
 | Evergy username | `username` | | Required |
 | Evergy password | `password` | | Required |
-| Matter electricity meter | `matterMeter` | `true` | |
-| Number tiles | `sensors` | `["latestDayUsage", "billToDateUsage"]` | Also `projectedUsage`, `billToDateCost`, `projectedCost` |
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
-| Show average power on the Matter meter | `matterEstimatedPower` | `false` | Average watts of the newest published hour, usually from yesterday |
-| Decline MFA prompt | `declineMfaPrompt` | `false` | See [troubleshooting](docs/troubleshooting.md#evergy-asks-about-multifactor-authentication) |
+| Show average power on the meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday |
 
 ```json
 {
@@ -80,8 +75,7 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
       "platform": "Evergy",
       "name": "Evergy",
       "username": "you@example.com",
-      "password": "your password",
-      "sensors": ["latestDayUsage", "billToDateUsage", "projectedCost"]
+      "password": "your password"
     }
   ]
 }
@@ -89,7 +83,7 @@ HomeKit has no type for kWh or dollars, so each number appears as a light sensor
 
 ## Limits
 
-- Accounts with multifactor authentication turned on are not supported.
+- Accounts with multifactor authentication turned on are not supported. If Evergy offers to set it up during sign-in, the plugin [answers "No"](docs/troubleshooting.md#evergy-asks-about-multifactor-authentication).
 - Apple Home cannot load past usage from a plugin. Its Energy view starts from the day you add the meter; older usage is in the plugin's settings.
 - Usage reaches Apple Home when Evergy publishes it, so Apple Home may place it on the day it arrived.
 - For homes with solar, the meter counts energy taken from the grid. Hours with net export count as zero there, and as negative numbers in the history and CSV.

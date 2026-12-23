@@ -2,12 +2,11 @@ import { join } from 'node:path';
 
 import type { API, DynamicPlatformPlugin, Logging, MatterAccessory, PlatformAccessory, PlatformConfig } from 'homebridge';
 
-import { HapAccessories } from './accessories/hap.js';
-import { MatterMeters } from './accessories/matter.js';
 import { collect } from './collector.js';
 import { parseConfig, type EvergyConfig } from './config.js';
 import { AuthError } from './evergy/errors.js';
-import { DATA_DIRECTORY } from './settings.js';
+import { MatterMeters } from './meter.js';
+import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 import { AccountStore } from './store.js';
 
 const MINUTE = 60_000;
@@ -15,14 +14,12 @@ const HOUR = 60 * MINUTE;
 const FIRST_RETRY = 15 * MINUTE;
 /** A restart does not need a new sign-in when the data is this fresh. */
 const FRESH = HOUR;
-/** Evergy publishes about daily, so tiles are only marked inactive after a longer silence. */
-const STALE = 48 * HOUR;
 
 export class EvergyPlatform implements DynamicPlatformPlugin {
   private readonly config?: EvergyConfig;
-  private readonly hap?: HapAccessories;
   private readonly matter?: MatterMeters;
   private readonly directory: string;
+  private readonly oldTiles: PlatformAccessory[] = [];
   private known: AccountStore[] = [];
   private failures = 0;
   private timer?: NodeJS.Timeout;
@@ -36,7 +33,6 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
       log.error((error as Error).message);
       return;
     }
-    this.hap = new HapAccessories(api, log, this.config);
     this.matter = new MatterMeters(api, log, this.config);
     api.on('didFinishLaunching', () => {
       this.start().catch((error) => log.error('Could not start:', (error as Error).message));
@@ -47,8 +43,9 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
     });
   }
 
+  /** Test versions also made light-sensor tiles. Any that come back are removed at startup. */
   configureAccessory(accessory: PlatformAccessory): void {
-    this.hap?.restore(accessory);
+    this.oldTiles.push(accessory);
   }
 
   configureMatterAccessory(accessory: MatterAccessory): void {
@@ -56,9 +53,12 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
   }
 
   private async start(): Promise<void> {
-    if (this.config!.matterMeter && !this.api.matter) {
-      this.log.info('Matter is off for this bridge, so usage will not reach Apple Home\'s Energy view. ' +
-        'Turn on Matter in the bridge settings (Homebridge 2) to add it.');
+    if (this.oldTiles.length > 0) {
+      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, this.oldTiles.splice(0));
+    }
+    if (!this.api.matter) {
+      this.log.warn('Matter is off for this bridge, so usage will not reach Apple Home\'s Energy view. ' +
+        'Turn on Matter in the bridge settings to add it.');
     }
     this.known = await AccountStore.loadAll(this.directory, (message) => this.log.warn(message));
     const active = this.known.filter((store) => store.active);
@@ -106,12 +106,6 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
       return;
     }
     const stores = this.known.filter((store) => store.active);
-    const healthy = stores.every((store) => Date.now() - store.lastSuccess * 1000 < STALE);
-    try {
-      this.hap!.sync(stores, healthy);
-    } catch (error) {
-      this.log.error('Could not update HomeKit accessories:', (error as Error).message);
-    }
     try {
       await this.matter!.sync(stores);
     } catch (error) {

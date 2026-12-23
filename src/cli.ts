@@ -8,8 +8,7 @@ if (!username || !password) {
   process.exitCode = 1;
 } else {
   try {
-    const declineMfaPrompt = process.argv.includes('--decline-mfa-prompt');
-    const accounts = await checkLogin({ username, password, declineMfaPrompt }, { info: console.log, debug: console.log });
+    const accounts = await checkLogin({ username, password }, { info: console.log, debug: console.log });
     for (const account of accounts) {
       console.log('  Bill:', account.forecast ?? 'no forecast available');
     }

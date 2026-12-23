@@ -49,11 +49,10 @@ describe('sign-in', () => {
     await expect(run({}, [], { username: 'nobody' }).result).rejects.toThrow('does not recognise');
   });
 
-  it('declines the MFA offer only when told to', async () => {
-    const refused = run({ mfaPrompt: true });
-    await expect(refused.result).rejects.toThrow(AuthError);
-    expect(JSON.stringify(refused.fake.calls)).not.toContain('"secure-account-option":"No"');
-    expect(await run({ mfaPrompt: true }, [], { declineMfaPrompt: true }).result).toHaveLength(1);
+  it('answers No to the MFA offer, whatever an older config says', async () => {
+    const { fake, result } = run({ mfaPrompt: true }, [], { declineMfaPrompt: false });
+    expect(await result).toHaveLength(1);
+    expect(JSON.stringify(fake.calls)).toContain('"secure-account-option":"No"');
   });
 
   it('sends the password to the sign-in service only', async () => {

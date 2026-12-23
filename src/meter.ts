@@ -1,9 +1,9 @@
 import type { API, Logging, MatterAccessory } from 'homebridge';
 
-import type { EvergyConfig } from '../config.js';
-import type { UsageRead } from '../evergy/opower.js';
-import { PLATFORM_NAME, PLUGIN_NAME } from '../settings.js';
-import type { AccountStore } from '../store.js';
+import type { EvergyConfig } from './config.js';
+import type { UsageRead } from './evergy/opower.js';
+import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
+import type { AccountStore } from './store.js';
 
 /** Average power over a read, never negative. */
 function averageWatts(read: UsageRead): number {
@@ -35,7 +35,7 @@ export class MatterMeters {
     const kind = matter.deviceTypes.ElectricalMeter ? 'ElectricalMeter' : 'ElectricalSensor';
     const deviceType = matter.deviceTypes[kind];
 
-    for (const store of this.config.matterMeter && deviceType ? stores : []) {
+    for (const store of deviceType ? stores : []) {
       const last = store.reads.at(-1);
       if (!last) {
         continue;

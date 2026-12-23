@@ -108,7 +108,7 @@ export class AccountStore {
     return this.sorted;
   }
 
-  /** Lifetime energy for HomeKit's meter, in kWh. Never decreases. */
+  /** Lifetime energy for the Matter meter, in kWh. Never decreases. */
   get meterKwh(): number {
     return this.data.countedKwh;
   }

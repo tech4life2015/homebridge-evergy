@@ -18,10 +18,7 @@ Sign in at [evergy.com](https://www.evergy.com/log-in) with the same details. Af
 
 ## Evergy asks about multifactor authentication
 
-Evergy sometimes offers to set up multifactor authentication after the password. The plugin will not answer a security question for you, so it stops. Either:
-
-- sign in at evergy.com and answer it yourself, then restart Homebridge, or
-- turn on **Decline MFA prompt**, which answers "No" each time.
+Evergy sometimes offers to set up multifactor authentication after the password. The plugin always answers "No", because it cannot enter the codes that Evergy would then ask for. This changes nothing on an account that already has it turned on, and you can still turn it on yourself at evergy.com.
 
 The plugin cannot sign in to an account that has multifactor authentication turned on.
 
@@ -32,14 +29,10 @@ Evergy usually publishes about a day late. The plugin skips a day until all its 
 ## Nothing in Apple Home's Energy view
 
 - Check that your iPhone and home hub run iOS 27 or later.
-- Check that Matter is on for the bridge that runs this plugin. The Homebridge log says so at startup if it is off.
-- Check that you added the bridge's **Matter** code, not only its HomeKit code.
+- Check that the plugin's settings page says **Matter is on**. If not, select **Turn on Matter**, save, and restart Homebridge.
+- Check that you added the bridge's **Matter** code. The HomeKit code cannot carry energy readings.
 - The first reading sets the starting point. Usage shows only once Evergy publishes more.
-- The meter has no live power reading, because Evergy does not provide one. **Show average power on the Matter meter** fills it with an estimate from the newest published hour.
-
-## A tile shows lux
-
-That is expected: 31 lux means 31 kWh or $31. See [Number tiles](../README.md#number-tiles).
+- Check that **Show average power on the meter** is on. The watts are an average for the newest published hour, not a live reading, so they change only when Evergy publishes more.
 
 ## Start over
 

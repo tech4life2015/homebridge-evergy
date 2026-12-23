@@ -20,7 +20,7 @@ export async function collect(
   now = Math.floor(Date.now() / 1000),
 ): Promise<AccountStore[]> {
   const http = new HttpSession(fetchImpl);
-  const client = new OpowerClient(http, await login(http, config.username, config.password, config));
+  const client = new OpowerClient(http, await login(http, config.username, config.password));
   const accounts = await client.getAccounts();
   log.debug(`Signed in; ${accounts.length} electric account(s)`);
 
