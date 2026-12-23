@@ -23,10 +23,9 @@ Never commit credentials, account numbers or real usage.
 
 The Homebridge UI finds plugins on npm, so a release there is what makes the plugin installable for everyone.
 
-1. In a pull request, run `npm version patch --no-git-tag-version` (or `minor`, `major`) and update `CHANGELOG.md`.
-2. After it is merged, create a GitHub release on `main` with a new tag for that version, such as `v0.1.1`. The Release workflow tests the plugin and publishes it to npm.
+**Merging a new version number to `main` publishes it.** In a pull request, run `npm version patch --no-git-tag-version` (or `minor`, `major`) and add a section for that version to `CHANGELOG.md`.
 
-A pre-release does not publish. npm never accepts the same version twice, so every release needs a new number.
+After the merge, the Release workflow tests the plugin, publishes it to npm, and creates the matching GitHub release from the changelog. Merges that leave the version alone publish nothing. npm never accepts the same version twice.
 
 npm trusts the workflow through the package's **Trusted Publisher** setting on npmjs.com: GitHub Actions, this repository, workflow `release.yml`, with `npm publish` allowed. No npm token is stored on GitHub. npm drops a new or changed setting that has not published anything within 2 days.
 
