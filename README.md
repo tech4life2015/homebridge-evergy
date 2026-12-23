@@ -42,6 +42,12 @@ Or from a terminal:
 npm install -g homebridge-evergy
 ```
 
+To try the newest code before it is released, open the terminal in the Homebridge UI and run this. It needs Git, and builds the plugin on your server:
+
+```sh
+npm install git+https://github.com/tech4life2015/homebridge-evergy.git
+```
+
 ### Turn on the electricity meter
 
 1. In the Homebridge UI, open the plugin's menu and choose **Child Bridge Config**. Turn on the child bridge and **Matter**, then restart.
