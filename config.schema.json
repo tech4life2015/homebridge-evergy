@@ -4,7 +4,7 @@
   "singular": true,
   "customUi": true,
   "strictValidation": false,
-  "headerDisplay": "Bring your Evergy electric usage into HomeKit. Evergy publishes usage about a day late, so this is not a live power meter.",
+  "headerDisplay": "Adds your Evergy electric usage to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Evergy publishes usage about a day late, so this is not a live power meter.",
   "footerDisplay": "Unofficial. Not affiliated with or endorsed by Evergy, Inc.",
   "schema": {
     "type": "object",
@@ -30,29 +30,6 @@
           "type": "password"
         }
       },
-      "matterMeter": {
-        "title": "Matter electricity meter",
-        "type": "boolean",
-        "default": true,
-        "description": "Adds a whole-home meter to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27."
-      },
-      "sensors": {
-        "title": "Number tiles",
-        "description": "HomeKit has no kWh or dollar type, so each number appears as a light sensor: 31 lux means 31 kWh or $31.",
-        "type": "array",
-        "uniqueItems": true,
-        "default": ["latestDayUsage", "billToDateUsage"],
-        "items": {
-          "type": "string",
-          "oneOf": [
-            { "title": "Latest complete day (kWh)", "enum": ["latestDayUsage"] },
-            { "title": "This bill so far (kWh)", "enum": ["billToDateUsage"] },
-            { "title": "Projected bill (kWh)", "enum": ["projectedUsage"] },
-            { "title": "This bill so far ($)", "enum": ["billToDateCost"] },
-            { "title": "Projected bill ($)", "enum": ["projectedCost"] }
-          ]
-        }
-      },
       "refreshHours": {
         "title": "Check for new usage every (hours)",
         "type": "integer",
@@ -69,7 +46,7 @@
         "description": "Saved on your Homebridge server, including as a spreadsheet-ready CSV file."
       },
       "matterEstimatedPower": {
-        "title": "Show average power on the Matter meter",
+        "title": "Show average power on the meter",
         "type": "boolean",
         "default": true,
         "description": "Reports the average watts of the latest published hour. That hour is usually from yesterday, but Apple Home will show it as current."
@@ -80,11 +57,6 @@
     "name",
     "username",
     { "key": "password", "type": "password" },
-    {
-      "type": "fieldset",
-      "title": "What to show",
-      "items": ["matterMeter", { "key": "sensors", "type": "checkboxes" }]
-    },
     {
       "type": "fieldset",
       "title": "Advanced",

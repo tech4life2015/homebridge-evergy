@@ -1,15 +1,10 @@
 import type { PlatformConfig } from 'homebridge';
 
-export const METRICS = ['latestDayUsage', 'billToDateUsage', 'projectedUsage', 'billToDateCost', 'projectedCost'] as const;
-export type Metric = (typeof METRICS)[number];
-
 export interface EvergyConfig {
   username: string;
   password: string;
   refreshHours: number;
   historyDays: number;
-  sensors: Metric[];
-  matterMeter: boolean;
   matterEstimatedPower: boolean;
 }
 
@@ -30,10 +25,6 @@ export function parseConfig(raw: PlatformConfig): EvergyConfig {
     password,
     refreshHours: clampNumber(raw.refreshHours, 6, 1, 24),
     historyDays: Math.round(clampNumber(raw.historyDays, 90, 7, 1095)),
-    sensors: Array.isArray(raw.sensors)
-      ? METRICS.filter((metric) => (raw.sensors as unknown[]).includes(metric))
-      : ['latestDayUsage', 'billToDateUsage'],
-    matterMeter: raw.matterMeter !== false,
     matterEstimatedPower: raw.matterEstimatedPower !== false,
   };
 }

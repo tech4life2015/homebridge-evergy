@@ -30,6 +30,9 @@
   .usage th:first-child, .usage td:first-child { text-align: left; }
   .usage #result:not(:empty) { margin-top: 12px; font-size: .9rem; }
   .usage #result strong { display: block; }
+  .usage #matter-status { font-size: .9rem; }
+  .usage #matter-status strong { display: block; }
+  .usage #matter-on { margin-top: 12px; }
   .usage [hidden] { display: none; }
 </style>
 
@@ -38,6 +41,13 @@
   <p>Enter your evergy.com username and password in the boxes below, then test them. When the test passes, save and restart Homebridge.</p>
   <button type="button" class="btn btn-primary" id="test">Test sign-in</button>
   <div id="result" role="status" aria-live="polite"></div>
+</section>
+
+<section class="usage" id="matter">
+  <h2>Matter is required</h2>
+  <p>Apple Home's Energy section only reads usage through Matter. The normal HomeKit code does not work for this plugin.</p>
+  <div id="matter-status" role="status" aria-live="polite"></div>
+  <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
 </section>
 
 <section class="usage" id="usage" hidden>
@@ -188,10 +198,10 @@
     $('csv').textContent = `Hourly data is saved on your Homebridge server at ${account.csvPath}`;
   }
 
-  function showResult(title, lines) {
+  function showResult(title, lines, target = 'result') {
     const heading = document.createElement('strong');
     heading.textContent = title;
-    $('result').replaceChildren(heading, ...lines.map((line) => {
+    $(target).replaceChildren(heading, ...lines.map((line) => {
       const row = document.createElement('div');
       row.textContent = line;
       return row;
@@ -224,11 +234,44 @@
     }
   });
 
+  /** Give the plugin its own Matter bridge, or add Matter to the one it has. */
+  function withMatter(config, port) {
+    const octet = () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase();
+    // Nothing here uses HomeKit's older protocol, so a new bridge offers only the Matter code.
+    const bridge = config._bridge ?? { username: ['0E', ...Array.from({ length: 5 }, octet)].join(':'), hap: { enabled: false } };
+    return { ...config, _bridge: { ...bridge, matter: { port: bridge.matter?.port ?? port } } };
+  }
+
+  async function showMatter(mainBridge) {
+    const [config = {}] = await homebridge.getPluginConfig();
+    const { matter } = config._bridge ?? {};
+    const on = config._bridge ? Boolean(matter) && matter.enabled !== false && !matter.externalsOnly : mainBridge;
+    $('matter-on').hidden = on;
+    if (on) {
+      showResult('✓ Matter is on', [config._bridge
+        ? 'To add the meter, save and restart Homebridge. Then open this plugin\'s menu, choose Child Bridge Config, and scan the Matter code in the Home app.'
+        : 'To add the meter, scan the Matter code of your main Homebridge bridge in the Home app.'], 'matter-status');
+    } else {
+      showResult('✕ Matter is off, so usage cannot reach Apple Home', [], 'matter-status');
+    }
+  }
+
+  homebridge.showSpinner();
+  // Without a port, Homebridge picks one itself.
+  const { mainBridge, port } = await homebridge.request('/matter').catch(() => ({ mainBridge: false }));
   // Homebridge shows the form only for a saved config block, and a new install has none.
   if ((await homebridge.getPluginConfig()).length === 0) {
-    await homebridge.updatePluginConfig([{ name: 'Evergy' }]);
+    await homebridge.updatePluginConfig([mainBridge ? { name: 'Evergy' } : withMatter({ name: 'Evergy' }, port)]);
   }
+  $('matter-on').addEventListener('click', async () => {
+    const [config = {}, ...others] = await homebridge.getPluginConfig();
+    await homebridge.updatePluginConfig([withMatter(config, port), ...others]);
+    await showMatter(mainBridge);
+  });
+  await showMatter(mainBridge);
   homebridge.showSchemaForm();
+  // Hiding the spinner also makes Homebridge redraw. Without that, it can miss a config block added after it first drew the page.
+  homebridge.hideSpinner();
   if (await homebridge.userCurrentLightingMode() === 'dark') {
     document.querySelectorAll('.usage').forEach((section) => section.classList.add('dark'));
   }

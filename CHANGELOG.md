@@ -7,7 +7,6 @@ This project follows [Semantic Versioning](https://semver.org/).
 First release.
 
 - Signs in to Evergy and downloads hourly usage, cost and bill forecast from Opower
-- Matter electricity meter for Apple Home's Energy view
-- Optional HomeKit tiles for the latest day, the current bill and the projected bill
+- Matter electricity meter for Apple Home's Energy view, with Matter turned on by default for new installs
 - **Test sign-in** button in the plugin settings
 - Usage history chart in the plugin settings, and a CSV file of every hour

@@ -1,7 +1,7 @@
 # How it works
 
 ```
-evergy.com sign-in  ->  Opower token  ->  usage, cost, bill forecast  ->  saved on your server  ->  Matter meter, tiles, history
+evergy.com sign-in  ->  Opower token  ->  usage, cost, bill forecast  ->  saved on your server  ->  Matter meter, history
 ```
 
 1. **Sign in.** Evergy uses a PingOne sign-in widget. The plugin follows the same steps as a browser, then asks Evergy for a token for Opower. It signs in again for each check and never saves the token.
@@ -24,7 +24,6 @@ A meter must never run backwards, or Apple Home would record nonsense. The plugi
 | Wrong login, or Evergy needs an answer from you | Stops until Homebridge restarts |
 | Network or service problem | Tries again after 15 minutes, then 30, 60 and so on, up to your refresh interval |
 | Bill forecast missing | Keeps the last forecast and updates everything else |
-| No successful check for 48 hours | Marks the number tiles inactive |
 
 ## Code map
 
@@ -35,5 +34,5 @@ A meter must never run backwards, or Apple Home would record nonsense. The plugi
 | `src/collector.ts` | One full check |
 | `src/store.ts` | Saved data, daily totals, meter reading |
 | `src/platform.ts` | Homebridge entry point and schedule |
-| `src/accessories/` | HomeKit tiles and Matter meter |
+| `src/meter.ts` | Matter meter |
 | `homebridge-ui/` | Settings page with the history chart |
