@@ -64,7 +64,7 @@
 
 <section class="usage" id="matter">
   <h2>Step 2: Add the meter to Apple Home</h2>
-  <p>Matter is required. The normal HomeKit code does not work for this plugin.</p>
+  <p id="matter-intro">Matter is required. The normal HomeKit code does not work for this plugin.</p>
   <p class="status" id="matter-status" role="status"></p>
   <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
   <ol id="matter-steps" hidden>
@@ -245,12 +245,14 @@
     return { ...config, _bridge: { ...bridge, matter: { port: bridge.matter?.port ?? port } } };
   }
 
-  function showMatter(mainBridge) {
+  function showMatter({ mainBridge, paired }) {
     const { _bridge: bridge } = config;
     const on = bridge ? Boolean(bridge.matter) && bridge.matter.enabled !== false && !bridge.matter.externalsOnly : mainBridge;
     $('matter-on').hidden = on;
-    $('matter-steps').hidden = !on;
-    $('matter-status').textContent = on ? '✓ Matter is on' : '✕ Matter is off, so usage cannot reach Apple Home';
+    // Once the meter is in Apple Home, nothing is left to explain.
+    $('matter-intro').hidden = on && paired;
+    $('matter-steps').hidden = !on || paired;
+    $('matter-status').textContent = on ? `✓ Matter is on${paired ? ' and your meter is added' : ''}` : '✕ Matter is off, so usage cannot reach Apple Home';
     $('matter-code').textContent = bridge
       ? 'On the Homebridge Plugins page, open this plugin\'s menu, choose Child Bridge Config, and find the Matter code.'
       : 'Find the Matter code of your main Homebridge bridge. If that bridge is already in the Home app, the meter appears by itself.';
@@ -289,15 +291,15 @@
   });
 
   // Without a port, Homebridge picks one itself.
-  const { mainBridge, port } = await homebridge.request('/matter').catch(() => ({ mainBridge: false }));
+  const matter = await homebridge.request('/matter').catch(() => ({ mainBridge: false, paired: false }));
   if (!saved) {
-    await update(mainBridge ? {} : withMatter(config, port));
+    await update(matter.mainBridge ? {} : withMatter(config, matter.port));
   }
   $('matter-on').addEventListener('click', async () => {
-    await update(withMatter(config, port));
-    showMatter(mainBridge);
+    await update(withMatter(config, matter.port));
+    showMatter(matter);
   });
-  showMatter(mainBridge);
+  showMatter(matter);
   try {
     const known = await homebridge.request('/usage');
     if (known.length > 0) {

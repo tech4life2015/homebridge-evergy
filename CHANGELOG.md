@@ -5,6 +5,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## 0.2.1
 
 - Simpler settings page: sign in, then add the meter to Apple Home. The login boxes are now part of the sign-in step, and settings you rarely need are under **More settings**.
+- Once the meter is in Apple Home, the pairing instructions disappear.
 - The settings page shows when the plugin last connected to Evergy.
 
 ## 0.2.0
