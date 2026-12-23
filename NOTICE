@@ -1,0 +1,7 @@
+The Evergy sign-in sequence and the Opower request formats in src/evergy/ are a
+TypeScript adaptation of the Python library "opower" by tronikos and contributors:
+https://github.com/tronikos/opower, licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
+"Evergy" is a trademark of Evergy, Inc. and "Opower" of Oracle. This project is
+not affiliated with or endorsed by either.
