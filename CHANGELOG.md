@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.2
+
+- Removed the **Test sign-in** button from the plugin settings. The Homebridge log shows whether the sign-in worked.
+
 ## 0.1.1
 
 - First version published by GitHub, with a signed record of where it was built. The plugin itself is unchanged.

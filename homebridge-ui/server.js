@@ -3,27 +3,16 @@ import { join } from 'node:path';
 
 import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
 
-import { checkLogin } from '../dist/check.js';
 import { DATA_DIRECTORY } from '../dist/settings.js';
 import { AccountStore } from '../dist/store.js';
 
-/** Backs the settings page: shows saved usage, and tests a login when asked. */
+/** Backs the settings page: shows saved usage and the Matter setup. */
 class EvergyUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
     this.onRequest('/usage', () => this.usage());
     this.onRequest('/matter', () => this.matter());
-    this.onRequest('/test-login', (config) => this.testLogin(config));
     this.ready();
-  }
-
-  /** Uses the details on the page, saved or not. A failed login is an answer, not an error. */
-  async testLogin(config) {
-    try {
-      return { ok: true, accounts: await checkLogin(config ?? {}) };
-    } catch (error) {
-      return { ok: false, message: error.message };
-    }
   }
 
   /** Whether the main bridge already offers Matter, and a Matter port that no other bridge is set to use. */
