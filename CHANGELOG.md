@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.2
+
+This is the last release of homebridge-evergy. It is replaced by [homebridge-opower](https://github.com/tech4life2015/homebridge-opower), which works the same way for Evergy, supports 29 other utilities, and is Certified by Homebridge.
+
+- The README, the settings page and the Homebridge log (once per start) now point to homebridge-opower, with the steps to switch.
+- homebridge-opower 0.2.2 or later brings your saved usage history along on its first start, so your energy totals carry over.
+- Nothing else changed: the plugin keeps working until you switch.
+
 ## 0.2.1
 
 - Simpler settings page: sign in, then add the meter to Apple Home. The login boxes are now part of the sign-in step, and settings you rarely need are under **More settings**.

@@ -14,6 +14,9 @@ Your Evergy electric usage in Apple Home.
 
 </div>
 
+> [!WARNING]
+> **homebridge-evergy is replaced by [homebridge-opower](https://github.com/tech4life2015/homebridge-opower) and gets no more updates.** homebridge-opower does the same job for Evergy and 29 other utilities, is Certified by Homebridge, and takes the same login. See [Moving to homebridge-opower](#moving-to-homebridge-opower).
+
 Homebridge Evergy signs in to your Evergy account, downloads your usage from Opower (the service behind Evergy's usage pages), and publishes it to Apple Home.
 
 > [!NOTE]
@@ -34,6 +37,18 @@ Homebridge Evergy signs in to your Evergy account, downloads your usage from Opo
 | **Electricity meter** | Apple Home's Energy view | iOS 27, Homebridge 2.5 or later, Matter turned on |
 | **Usage history** by day and month, with cost | The plugin's settings in Homebridge | Homebridge UI |
 | **Every hour as a CSV file** | Your Homebridge server | Nothing else |
+
+## Moving to homebridge-opower
+
+homebridge-opower started as a copy of this plugin and runs the same Evergy sign-in and download code, so Evergy works the same way. To switch:
+
+1. In the Homebridge UI, open **Plugins**, search for `homebridge-opower` and install it.
+2. In its settings, choose **Evergy** as the utility and enter the same evergy.com username and password. Your other settings (how often to check, days of history, average power on the meter) are the same, so copy them across if you changed them.
+3. Uninstall homebridge-evergy, so the two plugins don't both sign in to Evergy.
+4. Restart Homebridge. On its first start, homebridge-opower 0.2.2 or later copies your saved usage history from homebridge-evergy's folder, so your daily history and the meter's energy total carry over. It only reads homebridge-evergy's files and never changes them.
+5. Apple Home sees homebridge-opower's meter as a new accessory. Add it with the Matter code from homebridge-opower's settings, then put it back in the rooms, scenes and automations that used the old meter, and remove the old meter if it still shows.
+
+homebridge-opower keeps its own copy of the history in a `homebridge-opower` folder. Once you have switched, you can delete the `homebridge-evergy` folder inside your Homebridge storage folder.
 
 ## Install
 

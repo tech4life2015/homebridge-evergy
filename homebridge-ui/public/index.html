@@ -47,9 +47,22 @@
   .usage > details > summary { font-size: 1.1rem; }
   .usage > details { margin-top: 0; }
   .usage > details[open] > summary { margin-bottom: 12px; }
+  .usage a { color: var(--series); }
   .support { font-size: .85rem; text-align: center; }
   .usage [hidden] { display: none; }
 </style>
+
+<section class="usage" id="moving">
+  <h2>This plugin is replaced by homebridge-opower</h2>
+  <p>homebridge-evergy gets no more updates. homebridge-opower does the same job for Evergy and 29 other utilities, and is Certified by Homebridge. It takes the same login, and brings your saved usage history along.</p>
+  <ol>
+    <li>Install <strong>homebridge-opower</strong> from the Plugins page.</li>
+    <li>In its settings, choose <strong>Evergy</strong> and enter the same evergy.com username and password.</li>
+    <li>Uninstall homebridge-evergy and restart Homebridge.</li>
+    <li>Add the new meter to Apple Home, and to any rooms and automations that used the old one.</li>
+  </ol>
+  <p><a href="https://github.com/tech4life2015/homebridge-evergy#moving-to-homebridge-opower" target="_blank" rel="noopener">More on switching</a></p>
+</section>
 
 <section class="usage" id="login">
   <h2>Step 1: Sign in to Evergy</h2>
