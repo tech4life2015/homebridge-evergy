@@ -4,7 +4,7 @@
   "singular": true,
   "customUi": true,
   "strictValidation": false,
-  "headerDisplay": "Adds your Evergy electric usage to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Evergy publishes usage about a day late, so this is not a live power meter.",
+  "headerDisplay": "**This plugin is replaced by homebridge-opower**, which takes the same Evergy login and brings your saved usage along. See the switch steps at the top of the settings below. Adds your Evergy electric usage to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Evergy publishes usage about a day late, so this is not a live power meter.",
   "footerDisplay": "Unofficial. Not affiliated with or endorsed by Evergy, Inc.",
   "schema": {
     "type": "object",

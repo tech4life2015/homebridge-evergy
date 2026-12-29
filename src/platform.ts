@@ -6,7 +6,7 @@ import { collect } from './collector.js';
 import { parseConfig, type EvergyConfig } from './config.js';
 import { AuthError } from './evergy/errors.js';
 import { MatterMeters } from './meter.js';
-import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
+import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME, REPLACEMENT, SWITCH_STEPS } from './settings.js';
 import { AccountStore, loadSignIn, saveSignIn } from './store.js';
 
 const MINUTE = 60_000;
@@ -27,6 +27,9 @@ export class EvergyPlatform implements DynamicPlatformPlugin {
 
   constructor(private readonly log: Logging, rawConfig: PlatformConfig, private readonly api: API) {
     this.directory = join(api.user.storagePath(), DATA_DIRECTORY);
+    // Once per start, never on each refresh.
+    log.warn(`${PLUGIN_NAME} is replaced by ${REPLACEMENT} and gets no more updates. ` +
+      `Install ${REPLACEMENT}, choose Evergy, and use the same login; your saved usage comes along. Steps: ${SWITCH_STEPS}`);
     try {
       this.config = parseConfig(rawConfig);
     } catch (error) {
